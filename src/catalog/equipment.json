@@ -1,0 +1,156 @@
+{
+  "generic": [
+    { "id": "barra", "name": "Barra olímpica", "kind": "free_weight" },
+    { "id": "barra-z", "name": "Barra Z", "kind": "free_weight" },
+    { "id": "mancuernas", "name": "Mancuernas", "kind": "free_weight" },
+    { "id": "kettlebell", "name": "Pesa rusa", "kind": "free_weight" },
+    { "id": "banco", "name": "Banco", "kind": "accessory" },
+    { "id": "rack", "name": "Rack de sentadillas", "kind": "accessory" },
+    { "id": "barra-dominadas", "name": "Barra de dominadas", "kind": "accessory" },
+    { "id": "paralelas", "name": "Paralelas", "kind": "accessory" },
+    { "id": "banda", "name": "Banda elástica", "kind": "accessory" },
+    { "id": "rueda", "name": "Rueda abdominal", "kind": "accessory" },
+    { "id": "peso-corporal", "name": "Peso corporal", "kind": "bodyweight" },
+    { "id": "polea", "name": "Polea", "kind": "cable" },
+    { "id": "smith", "name": "Multipower (Smith)", "kind": "plate_loaded" },
+    { "id": "maquina", "name": "Máquina de placas (cualquier marca)", "kind": "selectorized" },
+    { "id": "maquina-discos", "name": "Máquina de discos (cualquier marca)", "kind": "plate_loaded" }
+  ],
+
+  "machineTypes": {
+    "chest-press": ["press-pecho-maquina"],
+    "incline-press": ["press-inclinado-maquina"],
+    "decline-press": ["press-declinado-maquina"],
+    "pec-fly": ["aperturas-maquina"],
+    "pec-fly-rear-delt": ["aperturas-maquina", "pajaro-maquina"],
+    "shoulder-press": ["press-hombro-maquina"],
+    "lateral-raise": ["elevaciones-laterales-maquina"],
+    "lat-pulldown": ["jalon-pecho", "jalon-agarre-estrecho"],
+    "seated-row": ["remo-sentado-maquina"],
+    "high-row": ["remo-alto-maquina"],
+    "assisted-chin-dip": ["dominadas-asistidas", "fondos-asistidos"],
+    "biceps-curl": ["curl-biceps-maquina"],
+    "triceps-extension": ["extension-triceps-maquina"],
+    "leg-extension": ["extension-cuadriceps"],
+    "seated-leg-curl": ["curl-femoral-sentado"],
+    "prone-leg-curl": ["curl-femoral-tumbado"],
+    "leg-press": ["prensa-piernas", "gemelos-prensa"],
+    "abductor": ["abductores-maquina"],
+    "adductor": ["aductores-maquina"],
+    "glute": ["patada-gluteo-maquina"],
+    "calf-seated": ["gemelos-sentado"],
+    "abdominal": ["crunch-maquina"],
+    "back-extension": ["extension-lumbar"],
+    "functional-trainer": ["cruce-poleas", "curl-polea", "extension-triceps-polea", "extension-triceps-sobre-cabeza", "face-pull", "pullover-polea", "crunch-polea", "pallof-press", "elevaciones-laterales-maquina", "patada-gluteo-maquina"]
+  },
+
+  "brands": [
+    {
+      "id": "life-fitness", "name": "Life Fitness", "country": "US",
+      "lines": [
+        { "id": "lf-insignia", "name": "Insignia Series", "kind": "selectorized", "machines": [
+          ["chest-press", "Chest Press"], ["shoulder-press", "Shoulder Press"], ["lat-pulldown", "Lat Pulldown"],
+          ["seated-row", "Seated Row"], ["pec-fly-rear-delt", "Pec Fly / Rear Delt"], ["biceps-curl", "Biceps Curl"],
+          ["triceps-extension", "Triceps Extension"], ["leg-extension", "Leg Extension"], ["seated-leg-curl", "Seated Leg Curl"],
+          ["leg-press", "Leg Press"], ["abductor", "Hip Abductor"], ["adductor", "Hip Adductor"], ["abdominal", "Abdominal"]
+        ] },
+        { "id": "lf-signature", "name": "Signature Series", "kind": "selectorized", "machines": [
+          ["chest-press", "Chest Press"], ["shoulder-press", "Shoulder Press"], ["lat-pulldown", "Lat Pulldown"],
+          ["seated-row", "Seated Row"], ["leg-extension", "Leg Extension"], ["seated-leg-curl", "Seated Leg Curl"],
+          ["leg-press", "Leg Press"], ["functional-trainer", "Dual Adjustable Pulley"]
+        ] }
+      ]
+    },
+    {
+      "id": "hammer-strength", "name": "Hammer Strength", "parent": "life-fitness", "country": "US",
+      "lines": [
+        { "id": "hs-plate-loaded", "name": "Plate-Loaded", "kind": "plate_loaded", "machines": [
+          ["chest-press", "Iso-Lateral Bench Press"], ["incline-press", "Iso-Lateral Incline Press"],
+          ["decline-press", "Iso-Lateral Decline Press"], ["shoulder-press", "Iso-Lateral Shoulder Press"],
+          ["lat-pulldown", "Iso-Lateral Front Lat Pulldown"], ["seated-row", "Iso-Lateral Low Row"],
+          ["high-row", "Iso-Lateral High Row"], ["leg-press", "Linear Leg Press"]
+        ] },
+        { "id": "hs-select", "name": "Select", "kind": "selectorized", "machines": [
+          ["chest-press", "Chest Press"], ["lat-pulldown", "Lat Pulldown"], ["seated-row", "Seated Row"],
+          ["leg-extension", "Leg Extension"], ["seated-leg-curl", "Seated Leg Curl"]
+        ] }
+      ]
+    },
+    {
+      "id": "cybex", "name": "Cybex", "parent": "life-fitness", "country": "US",
+      "lines": [
+        { "id": "cybex-eagle-nx", "name": "Eagle NX", "kind": "selectorized", "machines": [
+          ["chest-press", "Chest Press"], ["shoulder-press", "Overhead Press"], ["lat-pulldown", "Pulldown"],
+          ["seated-row", "Row"], ["leg-extension", "Leg Extension"], ["seated-leg-curl", "Seated Leg Curl"],
+          ["leg-press", "Leg Press"], ["glute", "Glute"]
+        ] }
+      ]
+    },
+    {
+      "id": "matrix", "name": "Matrix", "country": "US",
+      "lines": [
+        { "id": "matrix-ultra", "name": "Ultra", "kind": "selectorized", "machines": [
+          ["chest-press", "Converging Chest Press"], ["shoulder-press", "Converging Shoulder Press"],
+          ["lat-pulldown", "Diverging Lat Pulldown"], ["seated-row", "Diverging Seated Row"],
+          ["pec-fly-rear-delt", "Rear Delt / Pec Fly"], ["leg-extension", "Leg Extension"],
+          ["seated-leg-curl", "Seated Leg Curl"], ["leg-press", "Leg Press"], ["glute", "Glute Trainer"]
+        ] },
+        { "id": "matrix-aura", "name": "Aura", "kind": "selectorized", "machines": [
+          ["chest-press", "Converging Chest Press"], ["shoulder-press", "Converging Shoulder Press"],
+          ["lat-pulldown", "Lat Pulldown"], ["seated-row", "Seated Row"], ["leg-extension", "Leg Extension"],
+          ["seated-leg-curl", "Seated Leg Curl"], ["leg-press", "Leg Press"], ["abductor", "Hip Abductor"],
+          ["adductor", "Hip Adductor"], ["assisted-chin-dip", "Assisted Chin / Dip"]
+        ] },
+        { "id": "matrix-versa", "name": "Versa", "kind": "selectorized", "machines": [
+          ["chest-press", "Converging Chest Press"], ["lat-pulldown", "Lat Pulldown"], ["seated-row", "Seated Row"],
+          ["leg-extension", "Leg Extension"], ["seated-leg-curl", "Seated Leg Curl"], ["leg-press", "Leg Press"],
+          ["abdominal", "Abdominal Crunch"]
+        ] }
+      ]
+    },
+    {
+      "id": "technogym", "name": "Technogym", "country": "IT",
+      "lines": [
+        { "id": "tg-selection", "name": "Selection", "kind": "selectorized", "machines": [
+          ["chest-press", "Chest Press"], ["shoulder-press", "Shoulder Press"], ["lat-pulldown", "Lat Machine"],
+          ["seated-row", "Low Row"], ["pec-fly-rear-delt", "Pectoral / Rear Delt"], ["leg-extension", "Leg Extension"],
+          ["seated-leg-curl", "Leg Curl"], ["leg-press", "Leg Press"], ["abductor", "Abductor"], ["adductor", "Adductor"]
+        ] },
+        { "id": "tg-pure-strength", "name": "Pure Strength", "kind": "plate_loaded", "machines": [
+          ["chest-press", "Chest Press"], ["incline-press", "Incline Chest Press"], ["shoulder-press", "Shoulder Press"],
+          ["lat-pulldown", "Lat Pulldown"], ["seated-row", "Low Row"], ["leg-press", "Leg Press"]
+        ] }
+      ]
+    },
+    {
+      "id": "precor", "name": "Precor", "country": "US",
+      "lines": [
+        { "id": "precor-discovery-sel", "name": "Discovery Series Selectorized", "kind": "selectorized", "machines": [
+          ["chest-press", "Chest Press"], ["shoulder-press", "Shoulder Press"], ["lat-pulldown", "Lat Pulldown"],
+          ["seated-row", "Seated Row"], ["leg-extension", "Leg Extension"], ["seated-leg-curl", "Seated Leg Curl"],
+          ["leg-press", "Leg Press"]
+        ] },
+        { "id": "precor-discovery-pl", "name": "Discovery Series Plate Loaded", "kind": "plate_loaded", "machines": [
+          ["chest-press", "Chest Press"], ["lat-pulldown", "Lat Pulldown"], ["seated-row", "Seated Row"],
+          ["leg-press", "Leg Press"]
+        ] }
+      ]
+    },
+    {
+      "id": "panatta", "name": "Panatta", "country": "IT",
+      "lines": [
+        { "id": "panatta-fit-evo", "name": "Fit Evo", "kind": "selectorized", "machines": [
+          ["chest-press", "Chest Press"], ["shoulder-press", "Shoulder Press"], ["lat-pulldown", "Lat Machine"],
+          ["seated-row", "Low Row"], ["leg-extension", "Leg Extension"], ["seated-leg-curl", "Leg Curl"],
+          ["leg-press", "Leg Press"]
+        ] }
+      ]
+    },
+    { "id": "ironside", "name": "IRONSIDE", "country": "CA", "lines": [] }
+  ],
+
+  "chains": [
+    { "id": "smart-fit", "name": "Smart Fit", "brands": ["matrix"], "note": "Acuerdo con Matrix desde 2020; el equipo varía por sede." },
+    { "id": "anytime-fitness", "name": "Anytime Fitness", "brands": [], "note": "Cada franquicia elige su equipo." }
+  ]
+}

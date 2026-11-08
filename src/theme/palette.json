@@ -1,0 +1,20 @@
+{
+  "dark": {
+    "bg": "#000000",
+    "raised": "#1A1A1A",
+    "line": "#2E2E2E",
+    "text": "#FFFFFF",
+    "muted": "#B1B3B3",
+    "accent": "#D71920",
+    "on-text": "#000000"
+  },
+  "light": {
+    "bg": "#F2F2F2",
+    "raised": "#FFFFFF",
+    "line": "#DCD7D2",
+    "text": "#000000",
+    "muted": "#5E6060",
+    "accent": "#D71920",
+    "on-text": "#FFFFFF"
+  }
+}

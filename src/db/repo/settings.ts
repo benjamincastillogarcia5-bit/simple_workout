@@ -1,0 +1,39 @@
+import { db } from '@/db/client';
+import { notify } from '@/db/events';
+import { stamp } from '@/db/ids';
+import { settings, type WeightUnit } from '@/db/schema';
+import type { ThemePreference } from '@/store/theme';
+
+export type Settings = {
+  hiddenBrandIds: string[];
+  gymMode: boolean;
+  defaultGymId: string | null;
+  restSeconds: number;
+  theme: ThemePreference;
+  // Unidad por defecto para ejercicios que nunca has hecho. Cada ejercicio recuerda la última que usaste.
+  unit: WeightUnit;
+};
+
+const DEFAULTS: Settings = {
+  hiddenBrandIds: [],
+  gymMode: false,
+  defaultGymId: null,
+  restSeconds: 90,
+  theme: 'system',
+  unit: 'kg',
+};
+
+export async function getSettings(): Promise<Settings> {
+  const rows = await db.select().from(settings);
+  const stored = Object.fromEntries(rows.filter((r) => r.deletedAt == null).map((r) => [r.key, r.value]));
+  return { ...DEFAULTS, ...stored } as Settings;
+}
+
+export async function setSetting<K extends keyof Settings>(key: K, value: Settings[K]) {
+  const updatedAt = stamp();
+  await db
+    .insert(settings)
+    .values({ key, value, updatedAt })
+    .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt, deletedAt: null } });
+  notify();
+}
