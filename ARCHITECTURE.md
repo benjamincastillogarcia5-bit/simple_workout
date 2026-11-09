@@ -46,13 +46,13 @@ Todas las tablas del usuario llevan:
 - **exercises_fts**: tabla virtual FTS5 sobre nombre, alias y músculos, con diccionario de sinónimos («pecho» = «pectoral», «jalón» = «polea al pecho»).
 
 **Datos del usuario:**
-- **settings**: unidades, nivel, `hidden_brand_ids`, `analysis_mode`, gimnasio por defecto
+- **settings** (clave-valor JSON): `hiddenBrandIds`, `gymMode`, `defaultGymId`, `restSeconds`, `theme` (system, light, dark), `unit` (kg, lb). Previstos: nivel y `analysisMode`
 - **gyms**: `id`, `name`, `chain_id?`. **gym_equipment** (`gym_id`, `equipment_id`): lo que realmente hay en esa sede.
 - **programs**: `id`, `name`, `notes`, `source` (manual, IA, importado). Agrupa las rutinas de un plan de varios días.
 - **routines**: `id`, `program_id?`, `name`, `position`, `notes`
 - **routine_items**: `routine_id`, `exercise_id`, `equipment_id?`, `position`, `sets`, `rep_min`, `rep_max`, `target_rpe`, `rest_s`, `superset_group`, `notes`
 - **workouts**: `id`, `routine_id?`, `gym_id?`, `name`, `started_at`, `ended_at`, `notes`, `bodyweight_kg`
-- **workout_exercises**: `id`, `workout_id`, `exercise_id`, `equipment_id?`, `position`, `notes`
+- **workout_exercises**: `id`, `workout_id`, `exercise_id`, `equipment_id?`, `position`, `rep_min`, `rep_max`, `rest_s` (objetivo copiado de la rutina al empezar), `unit` (kg o lb con que se registró), `notes`
 - **sets**: `id`, `workout_exercise_id`, `position`, `kind` (calentamiento, efectiva, drop, al fallo), `weight_kg`, `reps`, `rpe`, `duration_s`, `distance_m`, `completed_at`
 - **body_metrics**: `measured_at`, `weight_kg`, `body_fat_pct`, `source` (manual, health_connect, healthkit)
 
@@ -155,7 +155,7 @@ Se amplía con contribuciones de la comunidad.
 
 ## 9. Fases
 
-1. **Base local** (hecha; falta verificar el catálogo de máquinas, ver README):
+1. **Base local** (**hecha**; falta verificar el catálogo de máquinas, ver README):
    - SQLite + Drizzle con el modelo nuevo.
    - Catálogo de ejercicios en español, con marcas y máquinas iniciales.
    - FTS5, filtros de marca y «Mi gimnasio».
@@ -167,3 +167,12 @@ Se amplía con contribuciones de la comunidad.
 6. **Más adelante:** Strava, servidor MCP y búsqueda semántica en el teléfono.
 
 Cada fase deja la app usable. La interfaz simple no cambia: lo nuevo aparece al crear rutinas, en el catálogo o en el modo análisis.
+
+### Hecho además de lo planeado
+
+- **Rutinas completas:** crear, editar con borrador (Guardar y Descartar), duplicar y borrar. Los objetivos de la rutina (series, reps, descanso) se aplican al entreno.
+- **Estilos con NativeWind:** los colores del tema son variables CSS que la raíz cambia según el tema activo.
+- **Ajustes:** tema (Sistema, Claro, Oscuro) y unidades por defecto (kg o lb). El peso se guarda siempre en kg y cada ejercicio recuerda la unidad que usaste.
+- **Tarjeta para compartir al terminar un entreno** (adelanta parte de la fase 3): figura en matriz de puntos de la zona trabajada, formatos y marcos sobre foto, compartir y guardar en galería.
+
+El detalle de lo pendiente está en [ESTADO.md](ESTADO.md).

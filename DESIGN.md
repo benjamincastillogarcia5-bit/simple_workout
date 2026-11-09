@@ -26,29 +26,45 @@ Las bases salen de la paleta de Nothing. El rojo es el único acento y se usa so
 - **Space Grotesk** (libre): sustituye a NType82 en todo lo demás. Los titulares van en tipo frase, con interlineado del 90% y tracking negativo.
 - NType82 y NDot son propietarias. Si en algún momento hay licencia, se cambian en `tailwind.config.js` (`fontFamily`) y en la carga de fuentes de `src/app/_layout.tsx`.
 
-Escala: 13 / 15 / 18 / 28 / 44 en Space Grotesk, y 40 / 96 en Doto.
+Escala (clases de Tailwind en `tailwind.config.js`, variantes de `<T>` en `src/components/ui.tsx`):
+- **Space Grotesk:** `caption` 13, `body`/`label` 15, `subhead` 18, `title` 28, `display` 44.
+- **Doto:** `dot-m` 28 (nombres, como el de la rutina en el entreno), `dot-s` 40 (logotipo y cronómetros), `dot-l` 96. Los números del panel de la serie van a 56 px y bajan a 44 o 36 si son largos.
 
 ## Layout
 
-Una sola columna, alineada a la izquierda, con márgenes de 20 px. Sin tarjetas repetidas: las listas son filas separadas por líneas finas. Solo hay un contenedor elevado, el panel de la serie activa.
+Una sola columna, alineada a la izquierda, con márgenes de 20 px (`px-gutter`). Sin tarjetas repetidas: las listas son filas separadas por líneas finas. Los contenedores elevados se reservan para lo que estás haciendo: el panel de la serie y el ejercicio actual.
+
+Pantalla del entreno (estado actual):
 
 ```
-Entreno                        12:41   Terminar
-──────────────────────────────────────────────
-Press banca              Serie 2 de 4
+Inicio                         12:41  (Terminar)
+Empuje                                  ← nombre de la rutina en Doto 28
 ┌──────────────────────────────────────────┐
-│   ▪▪ 80 ▪▪            ▪ 8 ▪              │  ← Doto 96
-│   kg                  reps               │
-│   (−)  (+)            (−)  (+)           │
-│ [            Serie hecha             ]   │
+│ Press banca                              │
+│ Serie 2 de 4, objetivo 8–12 reps         │
+│     ▪▪80▪▪       ×       ▪8▪             │  ← peso y reps lado a lado, Doto 56
+│     kg  lb               reps            │  ← la unidad se cambia aquí
+│    (−)  (+)            (−)  (+)          │
+│ [            Serie hecha             ]   │  ← o el descanso en rojo
 └──────────────────────────────────────────┘
-Press banca         ● ● ○ ○
-Press inclinado     ○ ○ ○
-Fondos              ○ ○ ○
-+ Añadir ejercicio
+┌──────────────────────────────────────────┐
+│ ● Press banca                  ● ● ○ ○   │  ← ejercicio actual: tarjeta + punto rojo
+│ Añadir serie   Quitar ejercicio          │
+└──────────────────────────────────────────┘
+Press inclinado                  ○ ○ ○
+Fondos                           ○ ○ ○
+( Añadir ejercicio )
 ```
+
+Al terminar las series de un ejercicio, el panel no salta solo: muestra «Siguiente: …» y «Añadir serie».
 
 Cada ejercicio muestra sus series como una fila de puntos: lleno si está hecha y rojo si es la actual. El patrón recuerda a la matriz de puntos y deja ver el progreso de un vistazo, sin tablas.
+
+## Tarjeta para compartir
+
+- **Siempre en tema oscuro** (negro Nothing), aunque la app esté en claro, para que las imágenes compartidas sean consistentes.
+- **Figuras de «línea de acción»** (`src/components/ActionFigure.tsx`): un gesto por zona (pecho, espalda, piernas, brazos, hombros, abdomen), no anatomía. El cuerpo va en puntos (como los Glyphs de Nothing), el equipo en puntos grises más pequeños, la zona trabajada en rojo sólido y el movimiento con flechas rojas punteadas.
+- **Con foto:** tres marcos, de más a menos presencia: Panel, Compacto (píldora) y Mínimo (solo números con sombra).
 
 ## Principios
 

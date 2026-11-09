@@ -2,8 +2,28 @@
 
 App libre y gratuita para registrar entrenamientos de fuerza, con la línea visual de Nothing. Funciona sin conexión y sin cuenta: los datos viven en el teléfono, en SQLite.
 
-- Diseño visual: [DESIGN.md](DESIGN.md)
-- Arquitectura, decisiones y fases: [ARCHITECTURE.md](ARCHITECTURE.md)
+## Documentación
+
+| Archivo | Para qué leerlo |
+|---|---|
+| **README.md** (este) | Qué hace la app, stack, estructura de carpetas, cómo desarrollar y probar |
+| [ESTADO.md](ESTADO.md) | **Dónde vamos:** qué está hecho, qué está a medias, problemas conocidos y siguientes pasos |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Decisiones (local primero, sin servidor, «usa tu propia IA»), modelo de datos y fases |
+| [DESIGN.md](DESIGN.md) | Línea visual Nothing: colores, tipografía, layout y principios |
+| [AGENTS.md](AGENTS.md) | Reglas para agentes de IA que trabajen en el código (docs de Expo, comandos, CNG) |
+
+## Qué hace la app
+
+| Pantalla | Qué puedes hacer |
+|---|---|
+| **Inicio** | Empezar un entreno libre o una rutina, retomar el entreno en curso, crear rutinas, ver los últimos entrenos |
+| **Entreno** | Registrar cada serie con peso (kg o lb, por ejercicio) y reps en matriz de puntos, «Serie hecha», descanso con cuenta atrás, «Siguiente» o «Añadir serie» al terminar un ejercicio, añadir o quitar ejercicios |
+| **Añadir ejercicio** | Buscar por nombre, músculo o máquina (con sinónimos), filtrar por grupo muscular o «solo lo de mi gimnasio», elegir la máquina concreta |
+| **Rutina** | Editar con borrador: nombre, ejercicios, orden, series, rango de reps, descanso y máquina. Nada se guarda hasta «Guardar»; «Descartar» o volver atrás piden confirmación |
+| **Entreno guardado** | Tarjeta para compartir (figura de la zona trabajada + datos) o marco sobre una foto; formatos 4:5, 1:1, 9:16 u original; marcos Panel, Compacto o Mínimo; compartir o guardar en la galería |
+| **Historial / detalle** | Ver entrenos pasados con volumen, borrar o volver a compartir |
+| **Ajustes** | Tema (Sistema, Claro, Oscuro), unidades por defecto (kg o lb), gimnasios y marcas visibles |
+| **Gimnasio** | Elegir cadena y marcar las máquinas que hay |
 
 ## Stack
 
@@ -41,7 +61,7 @@ simple-workout/
 │   │   ├── routine/[id].tsx    Editor de rutina con borrador, Guardar y Descartar ("new" para una nueva)
 │   │   ├── history.tsx         Historial de entrenos
 │   │   ├── session/[id].tsx    Detalle de un entreno terminado
-│   │   ├── settings.tsx        Ajustes: gimnasios y marcas visibles
+│   │   ├── settings.tsx        Ajustes: tema, unidades, gimnasios y marcas visibles
 │   │   ├── gym/[id].tsx        Editor de gimnasio: cadena y máquinas que tiene
 │   │   └── share/[id].tsx      Entreno terminado: tarjeta o marco sobre una foto, para compartir
 │   │
@@ -86,9 +106,11 @@ simple-workout/
 │   ├── format.ts               Fechas, duraciones, decimales y rangos de reps en español
 │   └── units.ts                kg ⇄ lb: el peso se guarda en kg y se convierte solo para mostrarlo
 │
-├── drizzle/                    Migraciones generadas por drizzle-kit (no editar a mano)
+├── drizzle/                    Migraciones generadas por drizzle-kit (no editar a mano): 0000 inicial, 0001 objetivos de rutina, 0002 unidad de peso
 ├── scripts/web-coi-proxy.mjs   Proxy de desarrollo para probar en web (encabezados COOP/COEP)
-├── assets/                     Iconos y splash
+├── assets/                     Iconos y splash (todavía los de la plantilla de Expo)
+├── android/                    Generado por `npx expo prebuild` (ignorado en git; nunca editar a mano)
+├── dist/                       Salida de `npx expo export` (ignorado en git)
 ├── app.json                    Configuración de Expo y plugins
 ├── eslint.config.js            Lint (eslint-config-expo)
 ├── tailwind.config.js          Tema de Tailwind: colores, fuentes, escala tipográfica y margen lateral
@@ -97,8 +119,9 @@ simple-workout/
 ├── babel.config.js             Preset de Expo con NativeWind + importar .sql como texto
 ├── metro.config.js             NativeWind y extensiones .sql y .wasm
 ├── drizzle.config.ts           Configuración de drizzle-kit
-├── DESIGN.md                   Plan de diseño visual
-└── ARCHITECTURE.md             Arquitectura, decisiones y fases
+├── DESIGN.md                   Línea visual
+├── ARCHITECTURE.md             Arquitectura, decisiones y fases
+└── ESTADO.md                   Estado actual, pendientes y siguientes pasos
 ```
 
 ### Estilos
@@ -149,6 +172,13 @@ node scripts/web-coi-proxy.mjs
 ```
 
 Abre `http://localhost:8082`. En web no hay FTS5, así que el buscador usa una búsqueda básica con `LIKE`; en Android e iOS usa FTS5.
+
+Limitaciones de la versión web: solo una pestaña por origen puede tener la base de datos abierta, compartir descarga la imagen en vez de abrir el menú del sistema y no hay guardado en galería. Para probar sin tocar tus datos, levanta otro proxy en otro puerto (`$env:PORT=8084; node scripts/web-coi-proxy.mjs` en PowerShell): cada puerto tiene su propio almacenamiento.
+
+### Probar en el teléfono
+
+- **Expo Go:** sirve para casi todo. Lo único que no funciona en Android es guardar directo en la galería (Expo Go no tiene ese permiso); ahí el botón abre el menú de compartir.
+- **App instalada (build de desarrollo o APK):** necesaria para la galería. Ver [ESTADO.md](ESTADO.md) para el estado del build.
 
 ## Base de datos
 
