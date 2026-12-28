@@ -9,9 +9,8 @@ Simple Workout es un proyecto **libre y gratuito**. Los datos son de cada usuari
 3. **Tus datos salen fácil.** Se pueden exportar a CSV, XLSX, JSON y Markdown, y a un formato pensado para la IA que cada usuario elija (§4).
 4. **Sin SDKs de rastreo**, ni analíticas de terceros, ni anuncios. El reporte de errores, si llega a existir, será opcional y desactivado por defecto.
 5. **Abierto:**
-   - Código bajo GPL-3.0.
-   - Catálogo de ejercicios y máquinas bajo CC BY-SA 4.0, en un repositorio separado donde la comunidad puede contribuir.
-   - Antes de publicar en las tiendas, hay que confirmar cómo encaja la GPL con la App Store (por ejemplo, con un CLA de contribuyentes).
+   - Código bajo licencia MIT (ver [LICENSE](LICENSE)). El catálogo incluido en este repositorio también, mientras siga aquí.
+   - Más adelante, el catálogo de ejercicios y máquinas irá en un repositorio separado bajo CC BY-SA 4.0, donde la comunidad pueda contribuir.
 6. **Financiación:** solo con donaciones opcionales (GitHub Sponsors u Open Collective), nunca vendiendo datos.
 
 ## 2. Decisiones
@@ -164,7 +163,7 @@ Se amplía con contribuciones de la comunidad.
 
 ## 9. Fases
 
-1. **Base local** (**hecha**; falta verificar el catálogo de máquinas, ver README):
+1. **Base local** (**hecha**; falta verificar el catálogo de máquinas, ver DESARROLLO):
    - SQLite + Drizzle con el modelo nuevo.
    - Catálogo de ejercicios en español, con marcas y máquinas iniciales.
    - FTS5, filtros de marca y «Mi gimnasio».

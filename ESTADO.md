@@ -2,7 +2,7 @@
 
 Última actualización: 13 de diciembre de 2026, con los arreglos del entreno (guardado de series y refuerzos visuales) y el catálogo ampliado con tus ejercicios de Liftoff.
 
-Este archivo es el punto de partida para retomar el trabajo: qué está hecho, qué quedó a medias y qué sigue. La estructura del código está en [README.md](README.md), las decisiones en [ARCHITECTURE.md](ARCHITECTURE.md) y la línea visual en [DESIGN.md](DESIGN.md).
+Este archivo es el punto de partida para retomar el trabajo: qué está hecho, qué quedó a medias y qué sigue. La estructura del código está en [DESARROLLO.md](DESARROLLO.md), las decisiones en [ARCHITECTURE.md](ARCHITECTURE.md) y la línea visual en [DESIGN.md](DESIGN.md).
 
 ## Hecho
 
@@ -63,7 +63,7 @@ Todo esto está probado en la versión web (la fase 2, con una respuesta de prue
 
 - [ ] Identificador de Android e iOS definitivo.
 - [ ] Icono, icono adaptativo y splash propios (`assets/` sigue con los de Expo).
-- [ ] Licencia: `LICENSE` sigue siendo el MIT de la plantilla de Expo. Lo acordado es GPL-3.0 para el código y CC BY-SA para el catálogo (ver ARCHITECTURE §1).
+- [x] Licencia: MIT, con el copyright del proyecto y el aviso de la plantilla de Expo (ver ARCHITECTURE §1).
 - [ ] Verificar el catálogo de máquinas con las webs de los fabricantes.
 - [ ] Política de privacidad (pide la Play Store, sobre todo cuando lleguen los datos de salud).
 
