@@ -40,9 +40,10 @@ export function T({
   return <Text {...rest} className={`${VARIANTS[variant]} ${TONES[tone]} ${className}`} />;
 }
 
-export function Screen({ children }: { children: ReactNode }) {
+// En las pestañas, la barra inferior ya respeta el borde de abajo: `tab` deja solo el de arriba.
+export function Screen({ children, tab = false }: { children: ReactNode; tab?: boolean }) {
   return (
-    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-bg">
+    <SafeAreaView edges={tab ? ['top'] : ['top', 'bottom']} className="flex-1 bg-bg">
       {children}
     </SafeAreaView>
   );
@@ -50,6 +51,11 @@ export function Screen({ children }: { children: ReactNode }) {
 
 export function tap() {
   if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+}
+
+// Para lo que queda guardado (una serie hecha): se nota distinto de un toque normal.
+export function success() {
+  if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 }
 
 type ButtonKind = 'primary' | 'accent' | 'outline' | 'quiet';

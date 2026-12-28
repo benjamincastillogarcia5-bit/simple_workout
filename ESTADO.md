@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 8 de noviembre de 2026. Último commit: `0e8829d` («Build local-first workout tracker on Expo Router»), con todo lo que se describe aquí.
+Última actualización: 13 de diciembre de 2026, con los arreglos del entreno (guardado de series y refuerzos visuales) y el catálogo ampliado con tus ejercicios de Liftoff.
 
 Este archivo es el punto de partida para retomar el trabajo: qué está hecho, qué quedó a medias y qué sigue. La estructura del código está en [README.md](README.md), las decisiones en [ARCHITECTURE.md](ARCHITECTURE.md) y la línea visual en [DESIGN.md](DESIGN.md).
 
@@ -8,7 +8,7 @@ Este archivo es el punto de partida para retomar el trabajo: qué está hecho, q
 
 - **Fase 1, base local:**
   - SQLite con Drizzle, con 3 migraciones.
-  - Catálogo en español: 75 ejercicios y 8 marcas con sus líneas y máquinas.
+  - Catálogo en español: 84 ejercicios y 8 marcas con sus líneas y máquinas. Incluye todos los de tu historial de Liftoff, con su nombre en inglés como alias (`CATALOG_VERSION` 2).
   - Búsqueda FTS5 con sinónimos.
   - Filtros de marca y «Mi gimnasio».
   - Migración automática de los datos de la v1 (AsyncStorage).
@@ -19,6 +19,11 @@ Este archivo es el punto de partida para retomar el trabajo: qué está hecho, q
   - Series extra con «Añadir serie».
   - El ejercicio actual se resalta con tarjeta y punto rojo.
   - El nombre de la rutina va en Doto.
+- **Navegación por pestañas:** Hoy, Rutinas, Programas e Historial. Hoy muestra solo el día que toca del programa actual.
+- **Programas n:m:** una rutina puede estar en ningún programa, en varios o repetida en uno. Editor de programa con borrador, programa actual, empezar cualquier día, y en la rutina «Añadir a un programa». Migración `0003_program_days` probada con datos del esquema anterior.
+- **Fase 2, «Usa tu propia IA»** (en Rutinas y Programas, «Con mi IA»):
+  - «Copiar para mi IA»: instrucciones, tu contexto (se recuerda), catálogo filtrado por tus marcas y tu gimnasio, e historial de 4 semanas opcional. En el teléfono también «Compartir».
+  - «Pegar respuesta»: extrae y valida el JSON, propone parecidos para lo que no está en el catálogo y deja revisar antes de guardar.
 - **Rutinas:** crear, editar con borrador (Guardar y Descartar, con confirmación al salir), duplicar y borrar. Los objetivos se aplican al entreno.
 - **Ajustes:** tema (Sistema, Claro, Oscuro) y unidades por defecto (kg o lb). Cada ejercicio recuerda su unidad.
 - **Compartir al terminar:**
@@ -28,19 +33,12 @@ Este archivo es el punto de partida para retomar el trabajo: qué está hecho, q
 - **Estilos:** NativeWind 4.2.7 en toda la interfaz.
 - **Calidad:** typecheck (`npm run typecheck`), lint (`npx expo lint`) y `npx expo-doctor` limpios.
 
-Todo esto está probado en la versión web. En el teléfono (Expo Go) se probó el entreno y el compartir en modo foto; **falta probar con la app instalada** el guardado en galería.
+Todo esto está probado en la versión web (la fase 2, con una respuesta de prueba escrita a mano, no con una IA real). En el teléfono (Expo Go) se probó el entreno y el compartir en modo foto; **falta probar con la app instalada** el guardado en galería.
 
-## A medias: build instalable
+## Build instalable
 
-Hace falta la app instalada (no Expo Go) para probar «Guardar en galería» y, más adelante, Health Connect.
-
-- **Build local en Windows: bloqueado.** Las rutas de C++ de Reanimated y Worklets pasan del límite de 260 caracteres de Windows (`ninja: error: mkdir ... No such file or directory`). Mover el proyecto a una carpeta corta no basta. Haría falta:
-  1. Activar las rutas largas de Windows (registro `LongPathsEnabled`, como administrador).
-  2. Instalar CMake 3.31 o superior desde el SDK Manager de Android Studio (con Ninja 1.12 o superior) y compilar con `CMAKE_VERSION`.
-  3. Poner el proyecto en una ruta sin espacios, por ejemplo `C:\dev\simple-workout`.
-
-  El JDK ya está: el de Android Studio, en `C:\Program Files\Android\Android Studio\jbr`.
-- **EAS (en la nube): elegido como siguiente paso, sin empezar.** Decisiones pendientes:
+- **APK de prueba local: funciona** (desde noviembre de 2026). Se compila desde una copia en `C:\sw`, porque la ruta del proyecto choca con el límite de 260 caracteres de Windows, y con CMake 4.1.2 instalada en el Android SDK (`cmake.dir` en `local.properties`), cuyo Ninja sí admite rutas largas. Solo arm64, firmado con la clave de depuración. Los APK quedan en `dist/` (fuera de git).
+- **EAS (en la nube): para cuando toque publicar.** Decisiones pendientes:
   - **Identificador de Android.** Ahora es `com.anonymous.simpleworkout` (lo puso `prebuild` en `app.json`). Hay que elegir uno definitivo antes del primer build de EAS, porque la clave de firma queda ligada a él. La propuesta es `com.simpleworkout.app`.
   - **Crear `eas.json`.** Con un perfil `preview` de `distribution: "internal"` y `android.buildType: "apk"`.
   - **Lo que tienes que hacer tú** (necesita tu cuenta de Expo): `npx eas-cli@latest login` y luego `npx eas-cli@latest build -p android --profile preview`.
@@ -56,6 +54,8 @@ Hace falta la app instalada (no Expo Go) para probar «Guardar en galería» y, 
   - Solo una pestaña por origen puede abrir la base de datos.
   - Compartir descarga la imagen.
   - La captura de la tarjeta sale a su tamaño natural, no a 1080 px.
+- **Rutinas y Programas no se pueden reordenar en sus listas** (los días dentro de un programa sí).
+- **Dependencias:** `expo-doctor` avisa de parches nuevos del SDK 58 (react-native 0.88.1, expo-sqlite, screens…). Se actualizan con `npx expo install --fix`.
 - **El buscador no tolera erratas.** Por ejemplo, «sentadila» no encuentra nada.
 - **Catálogo de máquinas sin verificar:** la lista de máquinas de cada línea es un borrador, y IRONSIDE (Canadá) no tiene máquinas.
 
@@ -69,13 +69,15 @@ Hace falta la app instalada (no Expo Go) para probar «Guardar en galería» y, 
 
 ## Siguientes pasos
 
-1. **Build instalable con EAS** (ver arriba) y probar en el teléfono el guardado en galería, la cámara y la calidad de la imagen.
-2. **Fase 2, «Usa tu propia IA»:**
-   - «Copiar para mi IA»: instrucciones, contexto, catálogo filtrado e historial opcional.
-   - «Pegar rutina de mi IA»: JSON validado contra el catálogo, que abre un borrador en el editor de rutinas.
-   - Programas de varios días (la tabla `programs` ya existe).
-3. **Fase 3:** modo análisis (e1RM, récords, volumen por músculo), CSV/XLSX/JSON, importar desde Strong y Hevy, y la copia `.swbackup`.
-4. Fases 4 a 6 según [ARCHITECTURE.md](ARCHITECTURE.md): salud, sincronización autoalojable y, más adelante, Strava y MCP.
+1. **Pendientes de tus notas de uso** (13 de diciembre de 2026):
+   - Aviso de fin de descanso como notificación del sistema, y la cuenta atrás en la barra de notificaciones (esto último necesita un módulo nativo propio).
+   - En «Con mi IA», copiar solo la lista de ejercicios y el formato JSON, sin las instrucciones.
+   - Crear ejercicios personalizados, preguntando la máquina o el equipo (la base ya tiene el campo `custom`).
+   - Al terminar el entreno, preguntar cómo te sentiste, con opción en Ajustes para desactivarlo.
+2. **Importar desde Liftoff** (tu export CSV, en lb; quitar los entrenos duplicados; «Dumbbell Pullover» es en realidad el pullover en polea). Después, la exportación y un servidor **MCP** local que lea esa copia.
+3. **Probar la fase 2 con IA reales** (ChatGPT, Claude, Gemini y alguna local) y ajustar las instrucciones o el lector según lo que devuelvan.
+4. **Fase 3:** modo análisis (e1RM, récords, volumen por músculo), CSV/XLSX/JSON, importar desde Strong y Hevy, y la copia `.swbackup`.
+5. Fases 4 a 6 según [ARCHITECTURE.md](ARCHITECTURE.md): salud, sincronización autoalojable y, más adelante, Strava y MCP.
 
 ## Cómo se ha venido trabajando
 

@@ -30,6 +30,15 @@ Escala (clases de Tailwind en `tailwind.config.js`, variantes de `<T>` en `src/c
 - **Space Grotesk:** `caption` 13, `body`/`label` 15, `subhead` 18, `title` 28, `display` 44.
 - **Doto:** `dot-m` 28 (nombres, como el de la rutina en el entreno), `dot-s` 40 (logotipo y cronómetros), `dot-l` 96. Los números del panel de la serie van a 56 px y bajan a 44 o 36 si son largos.
 
+## Navegación
+
+Barra inferior con cuatro pestañas, solo texto: **Hoy · Rutinas · Programas · Historial**. Ajustes es un enlace arriba a la derecha de Hoy.
+
+- **Minimal es esencial, no escaso.** Cada pantalla tiene un solo propósito. Hoy solo responde «¿qué entreno toca?», con un botón grande; las bibliotecas (Rutinas, Programas) y el pasado (Historial) viven aparte para no atascarla.
+- La pestaña activa va en color de texto con un punto encima; las demás, en gris.
+- Un **punto rojo sobre Hoy** indica que hay un entreno en curso (el rojo sigue significando «ahora»).
+- Los editores (rutina, programa), el entreno, Ajustes y la IA se abren encima, sin barra.
+
 ## Layout
 
 Una sola columna, alineada a la izquierda, con márgenes de 20 px (`px-gutter`). Sin tarjetas repetidas: las listas son filas separadas por líneas finas. Los contenedores elevados se reservan para lo que estás haciendo: el panel de la serie y el ejercicio actual.
@@ -76,6 +85,6 @@ Cada ejercicio muestra sus series como una fila de puntos: lleno si está hecha 
 ## Revisión contra el brief
 
 - **Primera idea: fondo con rejilla de puntos en todas las pantallas.** Lo descarté porque era un cliché de "estilo Nothing" y competía con los números. La matriz queda solo en los números y en las filas de series.
-- **Primera idea: barra inferior con cuatro pestañas, como Liftoff.** La reduje a una pila de pantallas. Inicio ya contiene rutinas e historial reciente, y el entreno activo es una pantalla aparte. Menos navegación es justo lo que pide el brief.
+- **Primera idea: barra inferior con cuatro pestañas, como Liftoff.** Primero la reduje a una pila de pantallas con todo en Inicio. Al llegar los programas (n:m con rutinas), Inicio se atascaba y perdía su punto, empezar a entrenar, así que volvió la barra, pero solo con cuatro destinos de texto y una pantalla Hoy con una sola acción.
 - **Primera idea: etiquetas pequeñas en mono y mayúsculas.** Las cambié por Space Grotesk en tipo frase, que es lo que pide la guía de NType82.
 - **Fondo negro con un único acento rojo.** Es un rasgo genérico, pero aquí lo exige la marca, así que lo mantengo.

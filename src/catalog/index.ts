@@ -4,7 +4,7 @@ import equipmentData from './equipment.json';
 import exerciseData from './exercises.json';
 
 // Súbelo cada vez que cambien los JSON: el seed vuelve a cargar el catálogo al arrancar.
-export const CATALOG_VERSION = 1;
+export const CATALOG_VERSION = 2;
 
 export type CatalogExercise = {
   id: string;

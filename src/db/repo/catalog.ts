@@ -114,7 +114,7 @@ export async function machineOptions(exerciseId: string, a?: Availability): Prom
     .sort((x, y) => x.brandName.localeCompare(y.brandName) || x.name.localeCompare(y.name));
 }
 
-function exerciseAvailable(idx: Index, id: string, a: Availability) {
+export function exerciseAvailable(idx: Index, id: string, a: Availability) {
   return (idx.byExercise.get(id) ?? []).some((eqId) => {
     const e = idx.equipment.get(eqId);
     return !!e && equipmentAvailable(idx, e, a);

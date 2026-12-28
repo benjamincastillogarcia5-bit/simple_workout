@@ -48,6 +48,8 @@ export default function AddExercise() {
             repMax: exercise.tracking === 'time' ? null : 12,
             restS: null,
             notes: null,
+            startWeightKg: null,
+            startUnit: null,
             name: exercise.name,
             tracking: exercise.tracking,
             equipmentName: machine ? `${machine.brandName} ${machine.name}` : null,

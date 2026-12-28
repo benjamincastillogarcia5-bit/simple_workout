@@ -48,10 +48,11 @@ Todas las tablas del usuario llevan:
 **Datos del usuario:**
 - **settings** (clave-valor JSON): `hiddenBrandIds`, `gymMode`, `defaultGymId`, `restSeconds`, `theme` (system, light, dark), `unit` (kg, lb). Previstos: nivel y `analysisMode`
 - **gyms**: `id`, `name`, `chain_id?`. **gym_equipment** (`gym_id`, `equipment_id`): lo que realmente hay en esa sede.
-- **programs**: `id`, `name`, `notes`, `source` (manual, IA, importado). Agrupa las rutinas de un plan de varios días.
-- **routines**: `id`, `program_id?`, `name`, `position`, `notes`
+- **programs**: `id`, `name`, `notes`, `source` (manual, IA, importado, ejemplo). Un plan de varios días.
+- **program_days** (`program_id`, `routine_id`, `position`): los días de un programa, en orden. Es la relación **n:m**: una rutina puede estar en ningún programa, en varios, o varias veces en el mismo (A · B · A · C).
+- **routines**: `id`, `name`, `position`, `notes`. Independientes de los programas.
 - **routine_items**: `routine_id`, `exercise_id`, `equipment_id?`, `position`, `sets`, `rep_min`, `rep_max`, `target_rpe`, `rest_s`, `superset_group`, `notes`
-- **workouts**: `id`, `routine_id?`, `gym_id?`, `name`, `started_at`, `ended_at`, `notes`, `bodyweight_kg`
+- **workouts**: `id`, `routine_id?`, `program_id?`, `program_day_id?` (si se empezó como un día de un programa; así sabe qué día toca después), `gym_id?`, `name`, `started_at`, `ended_at`, `notes`, `bodyweight_kg`
 - **workout_exercises**: `id`, `workout_id`, `exercise_id`, `equipment_id?`, `position`, `rep_min`, `rep_max`, `rest_s` (objetivo copiado de la rutina al empezar), `unit` (kg o lb con que se registró), `notes`
 - **sets**: `id`, `workout_exercise_id`, `position`, `kind` (calentamiento, efectiva, drop, al fallo), `weight_kg`, `reps`, `rpe`, `duration_s`, `distance_m`, `completed_at`
 - **body_metrics**: `measured_at`, `weight_kg`, `body_fat_pct`, `source` (manual, health_connect, healthkit)
@@ -88,6 +89,14 @@ Todas las tablas del usuario llevan:
 - La app extrae el JSON aunque venga rodeado de texto o dentro de bloques de código.
 - Comprueba cada `id` contra el catálogo. Para los que no reconoce, propone los más parecidos con FTS y el usuario elige.
 - El resultado es un **borrador editable**: nada se guarda hasta que el usuario confirma.
+
+Cómo quedó implementado (`src/ai/`, pantalla `src/app/ai.tsx`):
+- **Tolerante con la respuesta:** acepta texto alrededor, bloques de código, comas sobrantes y comillas tipográficas; claves en español o inglés (`series`/`sets`, `descanso_s`/`rest`…); reps como `"6-8"`, `"6–8"` o `8`; descanso como `90`, `"2 min"` o `"1:30"`. También acepta una sola rutina o una lista de rutinas sin programa.
+- **Reconocimiento:** por `id` exacto; si la IA puso el id de una máquina de marca, se toma su ejercicio y esa máquina; si no, por `nombre` exacto. Lo que no se reconoce se marca en rojo con hasta 4 parecidos (búsqueda del catálogo, palabra a palabra si hace falta) o «Quitar». No se puede guardar con ejercicios sin resolver.
+- **Máquinas en el catálogo exportado:** solo con «Mi gimnasio» activo, donde son pocas y existen de verdad; la IA puede indicarlas con `maquina`.
+- **Guardado:** siempre se crean las rutinas; con varias (o si la IA puso nombre de programa) también un `program` con `source: 'ai'` y un día por rutina, que pasa a ser el actual si no tenías uno. Con una sola rutina, queda suelta y se abre en el editor. El RPE se guarda en `routine_items.target_rpe`.
+- **Tu contexto** (`settings.aiProfile`) se recuerda entre usos.
+- **Programas:** el día que toca es el siguiente al último entreno terminado **empezado desde ese programa** (`workouts.program_day_id`); vuelve al principio al acabar. Cada programa lleva su propio progreso, y empezar una rutina suelta no mueve ninguno. Hoy muestra solo el programa actual (`settings.currentProgramId`).
 
 **Exportar para análisis:** JSON completo y Markdown legible del historial, para que el usuario se lo pase a su IA o lo abra en sus herramientas.
 
@@ -160,7 +169,7 @@ Se amplía con contribuciones de la comunidad.
    - Catálogo de ejercicios en español, con marcas y máquinas iniciales.
    - FTS5, filtros de marca y «Mi gimnasio».
    - Migración automática desde el JSON de AsyncStorage actual.
-2. **«Usa tu propia IA»:** copiar contexto, pegar rutina, programas de varios días.
+2. **«Usa tu propia IA»** (**hecha**; falta probarla con respuestas reales de varias IA en el teléfono): copiar contexto, pegar rutina, programas de varios días.
 3. **Análisis e intercambio de datos:** modo análisis, CSV/XLSX/JSON, importar desde Strong y Hevy, `.swbackup`.
 4. **Salud:** Health Connect y HealthKit. Requieren builds de desarrollo con EAS.
 5. **Sincronización autoalojable:** protocolo, servidor de referencia en Docker y emparejamiento por QR.

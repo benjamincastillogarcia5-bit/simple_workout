@@ -126,14 +126,28 @@ export const programs = sqliteTable('programs', {
   ...synced,
 });
 
+// Las rutinas son independientes: un programa las usa a través de program_days.
 export const routines = sqliteTable('routines', {
   id: text('id').primaryKey(),
-  programId: text('program_id'),
   name: text('name').notNull(),
   position: integer('position').notNull().default(0),
   notes: text('notes'),
   ...synced,
 });
+
+// Días de un programa, en orden. Relación n:m entre programas y rutinas: una rutina puede estar en
+// varios programas, o varias veces en el mismo (Torso A · Pierna A · Torso A · Pierna B).
+export const programDays = sqliteTable(
+  'program_days',
+  {
+    id: text('id').primaryKey(),
+    programId: text('program_id').notNull(),
+    routineId: text('routine_id').notNull(),
+    position: integer('position').notNull(),
+    ...synced,
+  },
+  (t) => [index('program_days_program').on(t.programId), index('program_days_routine').on(t.routineId)],
+);
 
 export const routineItems = sqliteTable('routine_items', {
   id: text('id').primaryKey(),
@@ -148,12 +162,19 @@ export const routineItems = sqliteTable('routine_items', {
   restS: integer('rest_s'),
   supersetGroup: integer('superset_group'),
   notes: text('notes'),
+  // Peso con el que empezar si nunca has hecho el ejercicio (por ejemplo, al venir de otra app).
+  // Se guarda en kg; `startUnit` es la unidad en que lo escribiste y con la que se mostrará.
+  startWeightKg: real('start_weight_kg'),
+  startUnit: text('start_unit').$type<WeightUnit>(),
   ...synced,
 }, (t) => [index('routine_items_routine').on(t.routineId)]);
 
 export const workouts = sqliteTable('workouts', {
   id: text('id').primaryKey(),
   routineId: text('routine_id'),
+  // Si se empezó como un día de un programa: sirve para saber qué día toca después.
+  programId: text('program_id'),
+  programDayId: text('program_day_id'),
   gymId: text('gym_id'),
   name: text('name').notNull(),
   startedAt: integer('started_at').notNull(),
@@ -214,6 +235,8 @@ export type Equipment = typeof equipment.$inferSelect;
 export type Brand = typeof brands.$inferSelect;
 export type Gym = typeof gyms.$inferSelect;
 export type Routine = typeof routines.$inferSelect;
+export type Program = typeof programs.$inferSelect;
+export type ProgramDay = typeof programDays.$inferSelect;
 export type RoutineItem = typeof routineItems.$inferSelect;
 export type Workout = typeof workouts.$inferSelect;
 export type WorkoutExercise = typeof workoutExercises.$inferSelect;

@@ -16,6 +16,7 @@ import { normalize } from '@/catalog/search-text';
 import { db, openDatabase, sqlite } from './client';
 import { setDeviceId, stamp, uuidv7 } from './ids';
 import { ensureSearchIndex, invalidateCatalog, rebuildSearchIndex } from './repo/catalog';
+import { getSettings, setSetting } from './repo/settings';
 import {
   brands,
   chainBrands,
@@ -25,6 +26,7 @@ import {
   exerciseEquipment,
   exercises,
   meta,
+  programDays,
   programs,
   routineItems,
   routines,
@@ -125,20 +127,25 @@ async function seedCatalog() {
   invalidateCatalog();
 }
 
-async function createRoutine(name: string, position: number, programId: string, exerciseIds: string[]) {
+async function createRoutine(name: string, position: number, exerciseIds: string[]) {
   const id = uuidv7();
-  await db.insert(routines).values({ id, programId, name, position, updatedAt: stamp() });
+  await db.insert(routines).values({ id, name, position, updatedAt: stamp() });
   if (exerciseIds.length) {
     await db.insert(routineItems).values(
       exerciseIds.map((exerciseId, i) => ({ id: uuidv7(), routineId: id, exerciseId, position: i, sets: 3, updatedAt: stamp() })),
     );
   }
+  return id;
 }
 
 async function createProgram(name: string, source: 'seed' | 'import', list: { name: string; exercises: string[] }[]) {
   const programId = uuidv7();
   await db.insert(programs).values({ id: programId, name, source, updatedAt: stamp() });
-  for (const [i, r] of list.entries()) await createRoutine(r.name, i, programId, r.exercises);
+  for (const [i, r] of list.entries()) {
+    const routineId = await createRoutine(r.name, i, r.exercises);
+    await db.insert(programDays).values({ id: uuidv7(), programId, routineId, position: i, updatedAt: stamp() });
+  }
+  return programId;
 }
 
 // ─── Migración desde la v1 (un JSON en AsyncStorage manejado por zustand) ───
@@ -210,7 +217,7 @@ async function migrateLegacy(): Promise<boolean> {
       name: r.name,
       exercises: r.exerciseIds.map((id) => LEGACY_EXERCISE_IDS[id]).filter(Boolean),
     }));
-    if (legacyRoutines.length) await createProgram('Mis rutinas', 'import', legacyRoutines);
+    if (legacyRoutines.length) await setSetting('currentProgramId', await createProgram('Mis rutinas', 'import', legacyRoutines));
     for (const w of state.history ?? []) await importLegacyWorkout(w, false);
     if (state.active) await importLegacyWorkout(state.active, true);
     await setMeta('legacy_migrated', new Date().toISOString());
@@ -225,7 +232,8 @@ async function migrateLegacy(): Promise<boolean> {
 async function seedDefaults() {
   if (await getMeta('defaults_seeded')) return;
   await sqlite.withTransactionAsync(async () => {
-    await createProgram('Empuje / tirón / pierna', 'seed', DEFAULT_ROUTINES);
+    const programId = await createProgram('Empuje / tirón / pierna', 'seed', DEFAULT_ROUTINES);
+    await setSetting('currentProgramId', programId);
     await setMeta('defaults_seeded', new Date().toISOString());
   });
 }
@@ -244,4 +252,18 @@ export async function initDatabase() {
   await rebuildSearchIndex();
   await migrateLegacy();
   await seedDefaults();
+  await chooseCurrentProgram();
+}
+
+// Una sola vez, para quien ya tenía programas antes de existir «programa actual»: el último que entrenó o, si no, el primero.
+async function chooseCurrentProgram() {
+  if (await getMeta('current_program_chosen')) return;
+  if (!(await getSettings()).currentProgramId) {
+    const [recent] = await sqlite.getAllAsync<{ id: string }>(
+      `SELECT p.id FROM programs p LEFT JOIN workouts w ON w.program_id = p.id AND w.deleted_at IS NULL
+       WHERE p.deleted_at IS NULL GROUP BY p.id ORDER BY MAX(w.started_at) DESC, p.id LIMIT 1`,
+    );
+    if (recent) await setSetting('currentProgramId', recent.id);
+  }
+  await setMeta('current_program_chosen', new Date().toISOString());
 }

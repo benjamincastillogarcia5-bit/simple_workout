@@ -12,6 +12,21 @@ export type Settings = {
   theme: ThemePreference;
   // Unidad por defecto para ejercicios que nunca has hecho. Cada ejercicio recuerda la última que usaste.
   unit: WeightUnit;
+  // Lo que escribes en «Usa tu propia IA» para que la IA te conozca. Se recuerda entre usos.
+  aiProfile: AiProfile;
+  // El programa que se sigue ahora: Hoy muestra el día que toca de este programa.
+  currentProgramId: string | null;
+};
+
+export type AiLevel = 'beginner' | 'intermediate' | 'advanced';
+
+export type AiProfile = {
+  goal: string;
+  days: number;
+  minutes: number;
+  level: AiLevel;
+  notes: string;
+  includeHistory: boolean;
 };
 
 const DEFAULTS: Settings = {
@@ -21,6 +36,8 @@ const DEFAULTS: Settings = {
   restSeconds: 90,
   theme: 'system',
   unit: 'kg',
+  currentProgramId: null,
+  aiProfile: { goal: '', days: 3, minutes: 60, level: 'beginner', notes: '', includeHistory: true },
 };
 
 export async function getSettings(): Promise<Settings> {

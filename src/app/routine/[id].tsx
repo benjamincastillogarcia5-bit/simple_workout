@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { confirm } from '@/components/confirm';
 import { Stepper } from '@/components/Stepper';
@@ -8,15 +8,84 @@ import { Button, Divider, Screen, T } from '@/components/ui';
 import { useQuery } from '@/db/events';
 import { uuidv7 } from '@/db/ids';
 import { machineOptions, type MachineOption } from '@/db/repo/catalog';
+import { appendDay, listPrograms, programsWithRoutine } from '@/db/repo/programs';
 import { deleteRoutine, duplicateRoutine, getRoutine, saveRoutine } from '@/db/repo/routines';
 import { getSettings } from '@/db/repo/settings';
 import { getActiveWorkout, startWorkout } from '@/db/repo/workouts';
-import { repsLabel } from '@/format';
+import type { WeightUnit } from '@/db/schema';
+import { decimal, repsLabel } from '@/format';
 import { isDirty, useDrafts, type DraftItem } from '@/store/drafts';
+import { useColors } from '@/theme';
+import { fromDisplay, toDisplay, weightLabel } from '@/units';
 
-function itemSummary(item: DraftItem, defaultRest: number) {
+function itemSummary(item: DraftItem, defaultRest: number, unit: WeightUnit) {
   const reps = item.tracking === 'time' ? '' : repsLabel(item.repMin, item.repMax);
-  return `${item.sets} ${item.sets === 1 ? 'serie' : 'series'}${reps ? ` de ${reps} reps` : ''}, descanso ${item.restS ?? defaultRest} s`;
+  const weight = item.tracking === 'weight_reps' && item.startWeightKg != null ? `, desde ${weightLabel(item.startWeightKg, item.startUnit ?? unit)}` : '';
+  return `${item.sets} ${item.sets === 1 ? 'serie' : 'series'}${reps ? ` de ${reps} reps` : ''}${weight}, descanso ${item.restS ?? defaultRest} s`;
+}
+
+// Peso con el que empezar el ejercicio, escrito a mano (subir 90 kg de 2.5 en 2.5 sería eterno) y con su unidad.
+function StartWeight({ item, unit, onChange }: { item: DraftItem; unit: WeightUnit; onChange: (patch: Partial<DraftItem>) => void }) {
+  const c = useColors();
+  const shownUnit = item.startUnit ?? unit;
+  const toText = (kg: number | null, u: WeightUnit) => (kg == null ? '' : decimal(toDisplay(kg, u)));
+  const [text, setText] = useState(toText(item.startWeightKg, shownUnit));
+  const commit = () => {
+    const n = parseFloat(text.replace(',', '.'));
+    if (!text.trim()) onChange({ startWeightKg: null });
+    else if (Number.isFinite(n) && n >= 0) onChange({ startWeightKg: fromDisplay(n, shownUnit), startUnit: shownUnit });
+    else setText(toText(item.startWeightKg, shownUnit));
+  };
+  return (
+    <View className="gap-1">
+      <View className="flex-row items-center gap-2">
+        <T className="flex-1" numberOfLines={1}>
+          Peso inicial
+        </T>
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          onBlur={commit}
+          submitBehavior="blurAndSubmit"
+          onSubmitEditing={() => Keyboard.dismiss()}
+          keyboardType="decimal-pad"
+          returnKeyType="done"
+          selectTextOnFocus
+          placeholder="—"
+          placeholderTextColor={c.muted}
+          accessibilityLabel={`Peso inicial en ${shownUnit}`}
+          className="border-b border-line py-1 text-center font-grotesk-medium text-subhead text-text focus:border-accent"
+          // El ancho va en style: en web, un input sin ancho explícito toma el de su atributo size.
+          style={{ width: 72, outlineStyle: 'none', fontVariant: ['tabular-nums'] } as object}
+        />
+        <View className="flex-row" accessibilityRole="radiogroup">
+          {(['kg', 'lb'] as const).map((u) => (
+            <Pressable
+              key={u}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: u === shownUnit }}
+              accessibilityLabel={`Peso inicial en ${u}`}
+              hitSlop={6}
+              onPress={() => {
+                if (u === shownUnit) return;
+                // Cambia la unidad en que se escribe: el número se convierte, el peso es el mismo.
+                setText(toText(item.startWeightKg, u));
+                onChange({ startUnit: u });
+              }}
+              className="rounded-full px-2 py-1 active:opacity-60"
+            >
+              <T variant={u === shownUnit ? 'label' : 'body'} tone={u === shownUnit ? 'text' : 'muted'}>
+                {u}
+              </T>
+            </Pressable>
+          ))}
+        </View>
+      </View>
+      <T variant="caption" tone="muted">
+        Para la primera vez. Después manda lo que hiciste la última vez.
+      </T>
+    </View>
+  );
 }
 
 // `id` es el de la rutina, o "new" para una que todavía no existe. También es la clave del borrador.
@@ -29,6 +98,10 @@ export default function RoutineEditor() {
   const draft = useDrafts((s) => s.drafts[key]);
   const { start, edit: editDraft, clear } = useDrafts.getState();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const inPrograms = useQuery(() => (key === 'new' ? Promise.resolve([]) : programsWithRoutine(key)), [key]) ?? [];
+  const allPrograms = useQuery(listPrograms, []) ?? [];
+  const [pickProgram, setPickProgram] = useState(false);
+  const [added, setAdded] = useState<string | null>(null);
   const [machines, setMachines] = useState<{ itemId: string; options: MachineOption[] } | null>(null);
   // Salir a propósito (Guardar, Descartar o confirmar al volver atrás) primero desactiva la protección
   // y navega en el siguiente render; navegar con la protección activa la vuelve a disparar sin fin.
@@ -53,6 +126,8 @@ export default function RoutineEditor() {
           repMax: i.repMax,
           restS: i.restS,
           notes: i.notes,
+          startWeightKg: i.startWeightKg,
+          startUnit: i.startUnit,
           name: i.name,
           tracking: i.tracking,
           equipmentName: i.equipmentName,
@@ -92,6 +167,7 @@ export default function RoutineEditor() {
   if (!draft) return <Screen>{null}</Screen>;
 
   const defaultRest = settings?.restSeconds ?? 90;
+  const defaultUnit = settings?.unit ?? 'kg';
   const totalSets = draft.items.reduce((n, i) => n + i.sets, 0);
 
   const edit = (fn: Parameters<typeof editDraft>[1]) => editDraft(key, fn);
@@ -184,7 +260,7 @@ export default function RoutineEditor() {
                   className="gap-0.5 py-3.5"
                 >
                   <T variant="subhead">{item.name}</T>
-                  <T tone="muted">{itemSummary(item, defaultRest)}</T>
+                  <T tone="muted">{itemSummary(item, defaultRest, defaultUnit)}</T>
                   {item.equipmentName && <T tone="muted">{item.equipmentName}</T>}
                 </Pressable>
 
@@ -221,6 +297,9 @@ export default function RoutineEditor() {
                       start={defaultRest}
                       onChange={(restS) => updateItem(item.id, { restS })}
                     />
+                    {item.tracking === 'weight_reps' && (
+                      <StartWeight item={item} unit={defaultUnit} onChange={(patch) => updateItem(item.id, patch)} />
+                    )}
 
                     <View className="-ml-3 flex-row flex-wrap">
                       <Button label="Subir" kind="quiet" size="m" disabled={i === 0} onPress={() => moveItem(i, -1)} />
@@ -289,6 +368,65 @@ export default function RoutineEditor() {
               draft.items.length > 0 && <Button label="Empezar entreno" onPress={begin} />
             )}
             {!dirty && (
+              <View className="gap-2 pt-2">
+                <T variant="label">Programas</T>
+                {inPrograms.length ? (
+                  <View className="flex-row flex-wrap gap-x-4 gap-y-1">
+                    {inPrograms.map((pr) => (
+                      <Pressable key={pr.id} accessibilityRole="link" hitSlop={6} onPress={() => router.push(`/program/${pr.id}`)}>
+                        <T className="underline">{pr.name}</T>
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : (
+                  <T tone="muted">Suelta: no está en ningún programa.</T>
+                )}
+                {added && (
+                  <T tone="muted" accessibilityLiveRegion="polite">
+                    Añadida como último día de {added}.
+                  </T>
+                )}
+                {pickProgram ? (
+                  <View className="gap-1 rounded-3xl bg-raised p-5">
+                    <View className="flex-row items-center pb-1">
+                      <T variant="label" className="flex-1">
+                        Añadir como día al final de…
+                      </T>
+                      <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setPickProgram(false)}>
+                        <T variant="label" tone="muted">
+                          Cancelar
+                        </T>
+                      </Pressable>
+                    </View>
+                    {allPrograms.map((pr, i) => (
+                      <View key={pr.id}>
+                        {i > 0 && <Divider />}
+                        <Pressable
+                          accessibilityRole="button"
+                          className="gap-0.5 py-3 active:opacity-70"
+                          onPress={async () => {
+                            await appendDay(pr.id, draft.routineId);
+                            setAdded(pr.name);
+                            setPickProgram(false);
+                          }}
+                        >
+                          <T variant="label">{pr.name}</T>
+                          <T variant="caption" tone="muted" numberOfLines={1}>
+                            {pr.days.length ? pr.days.map((d) => d.routineName).join(' · ') : 'Sin días'}
+                          </T>
+                        </Pressable>
+                      </View>
+                    ))}
+                    {allPrograms.length === 0 && <T tone="muted">Todavía no tienes programas. Créalo en la pestaña Programas.</T>}
+                  </View>
+                ) : (
+                  <View className="-ml-3 flex-row">
+                    <Button label="Añadir a un programa" kind="quiet" size="m" onPress={() => { setAdded(null); setPickProgram(true); }} />
+                  </View>
+                )}
+              </View>
+            )}
+            {!dirty && (
               <View className="-ml-3 flex-row flex-wrap">
                 <Button
                   label="Duplicar"
@@ -306,7 +444,7 @@ export default function RoutineEditor() {
                   onPress={() =>
                     confirm(
                       'Borrar rutina',
-                      `${draft.name} se borrará. Los entrenos que ya hiciste con ella se quedan en el historial.`,
+                      `${draft.name} se borrará${inPrograms.length ? ` y saldrá de ${inPrograms.length === 1 ? '1 programa' : `${inPrograms.length} programas`}` : ''}. Los entrenos que ya hiciste con ella se quedan en el historial.`,
                       'Borrar',
                       async () => {
                         await deleteRoutine(draft.routineId);

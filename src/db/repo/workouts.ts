@@ -143,7 +143,14 @@ async function lastSets(
 
 // ─── Escrituras ───
 
-type Plan = { sets: number; repMin: number | null; repMax: number | null; restS: number | null };
+type Plan = {
+  sets: number;
+  repMin: number | null;
+  repMax: number | null;
+  restS: number | null;
+  startWeightKg?: number | null;
+  startUnit?: WeightUnit | null;
+};
 
 async function insertExercise(
   workoutId: string,
@@ -156,12 +163,14 @@ async function insertExercise(
   const tracking = idx.exercises.get(exerciseId)?.tracking ?? 'weight_reps';
   const last = await lastSets(exerciseId, equipmentId);
   const previous = last?.sets;
-  // La unidad de la última vez con este ejercicio; si nunca lo hiciste, la de Ajustes.
-  const unit = last?.unit ?? (await getSettings()).unit;
+  // La unidad de la última vez con este ejercicio; si nunca lo hiciste, la del peso inicial de la rutina o la de Ajustes.
+  const unit = last?.unit ?? plan?.startUnit ?? (await getSettings()).unit;
   // La rutina manda en cuántas series; la última vez, en con cuánto peso. Sin historial, se parte del objetivo de reps.
   const count = plan?.sets ?? previous?.length ?? DEFAULT_SETS;
   const fallback = defaultSet(tracking, unit);
   if (fallback.reps != null && plan?.repMin != null) fallback.reps = plan.repMin;
+  // Sin historial, el peso inicial que pusiste en la rutina (por ejemplo, el último de tu app anterior).
+  if (fallback.weightKg != null && plan?.startWeightKg != null) fallback.weightKg = plan.startWeightKg;
   const values = Array.from({ length: count }, (_, i) => previous?.[Math.min(i, previous.length - 1)] ?? fallback);
 
   const id = uuidv7();
@@ -184,13 +193,16 @@ async function insertExercise(
   return id;
 }
 
-export async function startWorkout(routineId?: string) {
+// `day`: si la rutina se empieza como un día de un programa, para que el programa avance.
+export async function startWorkout(routineId?: string, day?: { programId: string; dayId: string }) {
   const { defaultGymId } = await getSettings();
   const [routine] = routineId ? await db.select().from(routines).where(eq(routines.id, routineId)) : [];
   const id = uuidv7();
   await db.insert(workouts).values({
     id,
     routineId: routine?.id ?? null,
+    programId: routine && day ? day.programId : null,
+    programDayId: routine && day ? day.dayId : null,
     gymId: defaultGymId,
     name: routine?.name ?? 'Entreno libre',
     startedAt: Date.now(),
@@ -248,14 +260,19 @@ export async function addSet(workoutExerciseId: string) {
 }
 
 // Cambiar un valor también actualiza las series pendientes siguientes que tenían el mismo valor.
+// Corregir una serie ya hecha solo cambia esa: lo que viene después no tiene por qué ser igual.
 export async function updateSet(setId: string, patch: Partial<SetValues>) {
   const [target] = await db.select().from(sets).where(eq(sets.id, setId));
   if (!target) return;
+  await db.update(sets).set({ ...patch, updatedAt: stamp() }).where(eq(sets.id, setId));
+  if (target.completedAt) {
+    notify();
+    return;
+  }
   const siblings = await db
     .select()
     .from(sets)
     .where(and(eq(sets.workoutExerciseId, target.workoutExerciseId), isNull(sets.deletedAt)));
-  await db.update(sets).set({ ...patch, updatedAt: stamp() }).where(eq(sets.id, setId));
   for (const s of siblings) {
     if (s.position <= target.position || s.completedAt) continue;
     const next: Partial<SetValues> = {};
@@ -303,6 +320,15 @@ export async function deleteWorkout(workoutId: string) {
 // Cambia cómo se muestra el peso de un ejercicio. Lo guardado (en kg) no cambia, y la próxima vez se recuerda.
 export async function setExerciseUnit(workoutExerciseId: string, unit: WeightUnit) {
   await db.update(workoutExercises).set({ unit, updatedAt: stamp() }).where(eq(workoutExercises.id, workoutExerciseId));
+  notify();
+}
+
+// Nota libre del ejercicio en este entreno (ajustes de la máquina, molestias…). Vacía = sin nota.
+export async function setExerciseNote(workoutExerciseId: string, note: string) {
+  await db
+    .update(workoutExercises)
+    .set({ notes: note.trim() || null, updatedAt: stamp() })
+    .where(eq(workoutExercises.id, workoutExerciseId));
   notify();
 }
 

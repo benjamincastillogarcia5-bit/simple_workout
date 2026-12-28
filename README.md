@@ -16,10 +16,15 @@ App libre y gratuita para registrar entrenamientos de fuerza, con la línea visu
 
 | Pantalla | Qué puedes hacer |
 |---|---|
-| **Inicio** | Empezar un entreno libre o una rutina, retomar el entreno en curso, crear rutinas, ver los últimos entrenos |
+| **Hoy** (pestaña) | Solo el entreno de hoy: el día que toca del programa actual y «Empezar», el entreno en curso si lo hay, «Entreno libre» y el último entreno en una línea |
+| **Rutinas** (pestaña) | Todas tus rutinas, sueltas o en programas («En …»); crear una nueva o con tu IA |
+| **Programas** (pestaña) | Tus programas, el actual primero, con sus días y el que toca; crear uno nuevo o con tu IA |
+| **Historial** (pestaña) | Entrenos pasados con volumen |
+| **Usa tu propia IA** | 1) Copiar un texto con instrucciones, tu contexto (objetivo, días, minutos, nivel, lesiones), el catálogo filtrado y, si quieres, tu historial de 4 semanas. 2) Pegar la respuesta: se extrae el JSON, se comprueba contra el catálogo (con parecidos para lo que no existe) y se revisa antes de guardar |
+| **Programa** | Editor con borrador (Guardar y Descartar): nombre y días en orden (una rutina puede repetirse), punto rojo en el que toca, empezar cualquier día, hacerlo actual o dejar de seguirlo, borrar (las rutinas se quedan) |
 | **Entreno** | Registrar cada serie con peso (kg o lb, por ejercicio) y reps en matriz de puntos, «Serie hecha», descanso con cuenta atrás, «Siguiente» o «Añadir serie» al terminar un ejercicio, añadir o quitar ejercicios |
 | **Añadir ejercicio** | Buscar por nombre, músculo o máquina (con sinónimos), filtrar por grupo muscular o «solo lo de mi gimnasio», elegir la máquina concreta |
-| **Rutina** | Editar con borrador: nombre, ejercicios, orden, series, rango de reps, descanso y máquina. Nada se guarda hasta «Guardar»; «Descartar» o volver atrás piden confirmación |
+| **Rutina** | Editar con borrador: nombre, ejercicios, orden, series, rango de reps, descanso y máquina. Nada se guarda hasta «Guardar»; «Descartar» o volver atrás piden confirmación. Abajo, en qué programas está y «Añadir a un programa» |
 | **Entreno guardado** | Tarjeta para compartir (figura de la zona trabajada + datos) o marco sobre una foto; formatos 4:5, 1:1, 9:16 u original; marcos Panel, Compacto o Mínimo; compartir o guardar en la galería |
 | **Historial / detalle** | Ver entrenos pasados con volumen, borrar o volver a compartir |
 | **Ajustes** | Tema (Sistema, Claro, Oscuro), unidades por defecto (kg o lb), gimnasios y marcas visibles |
@@ -43,6 +48,7 @@ App libre y gratuita para registrar entrenamientos de fuerza, con la línea visu
 | Tipografía | Doto y Space Grotesk (`@expo-google-fonts`) | `0.4` | Sustitutos libres de NDot y NType82 |
 | Hápticos | expo-haptics | `~58.0` | Vibración al tocar y al terminar el descanso |
 | Gráficos | react-native-svg | `15.16` | Figuras de matriz de puntos de la tarjeta para compartir |
+| Portapapeles | expo-clipboard | `~58.0` | Copiar el texto para tu IA y pegar su respuesta |
 | Compartir | react-native-view-shot + expo-sharing + expo-image-picker + expo-media-library | `6.1` / `~58.0` / `~58.0` / `~58.0` | Capturar la tarjeta como imagen, abrir el menú de compartir, elegir o tomar la foto del marco y guardar en la galería (solo permiso de escritura). En web usa `html2canvas-pro` y descarga la imagen |
 | Web | react-native-web + react-dom | `0.21` / `19.3` | Probar la app en el navegador |
 
@@ -55,11 +61,17 @@ simple-workout/
 ├── src/
 │   ├── app/                    Pantallas. Cada archivo es una ruta de Expo Router
 │   │   ├── _layout.tsx         Raíz: fuentes, apertura de la base de datos y navegador en pila
-│   │   ├── index.tsx           Inicio: entreno en curso, rutinas y últimos entrenos
+│   │   ├── (tabs)/             Las cuatro pestañas (barra inferior propia con expo-router/ui)
+│   │   │   ├── _layout.tsx     Barra inferior: Hoy, Rutinas, Programas, Historial
+│   │   │   ├── index.tsx       Hoy: el día que toca del programa actual, entreno en curso o libre
+│   │   │   ├── routines.tsx    Biblioteca de rutinas
+│   │   │   ├── programs.tsx    Biblioteca de programas
+│   │   │   └── history.tsx     Historial de entrenos
 │   │   ├── workout.tsx         Entreno en curso: panel de la serie, descanso y lista de ejercicios
 │   │   ├── add-exercise.tsx    Buscador y elección de máquina (para un entreno o para una rutina)
 │   │   ├── routine/[id].tsx    Editor de rutina con borrador, Guardar y Descartar ("new" para una nueva)
-│   │   ├── history.tsx         Historial de entrenos
+│   │   ├── program/[id].tsx    Editor de programa con borrador: días en orden y el que toca ("new" para uno nuevo)
+│   │   ├── ai.tsx              «Usa tu propia IA»: pedir (copiar), pegar la respuesta y revisarla
 │   │   ├── session/[id].tsx    Detalle de un entreno terminado
 │   │   ├── settings.tsx        Ajustes: tema, unidades, gimnasios y marcas visibles
 │   │   ├── gym/[id].tsx        Editor de gimnasio: cadena y máquinas que tiene
@@ -85,8 +97,13 @@ simple-workout/
 │   │       ├── catalog.ts      Búsqueda (FTS5 o LIKE), filtros de marca y gimnasio, máquinas
 │   │       ├── workouts.ts     Entrenos, series, historial y "lo de la última vez"
 │   │       ├── routines.ts     Rutinas: listar, leer, saveRoutine, duplicar y borrar
+│   │       ├── programs.ts     Programas y sus días (n:m con rutinas), el día que toca, programa actual y guardar lo importado de la IA
 │   │       ├── gyms.ts         Gimnasios y sus máquinas
 │   │       └── settings.ts     Ajustes del usuario
+│   │
+│   ├── ai/                     «Usa tu propia IA» (sin red: solo texto)
+│   │   ├── prompt.ts           Arma el Markdown: instrucciones, contexto, catálogo filtrado e historial
+│   │   └── parse.ts            Extrae y valida el JSON de la respuesta y busca parecidos para ids desconocidos
 │   │
 │   ├── catalog/                Catálogo incluido en la app
 │   │   ├── exercises.json      Ejercicios en español (alias, músculos, instrucciones)
@@ -173,7 +190,7 @@ node scripts/web-coi-proxy.mjs
 
 Abre `http://localhost:8082`. En web no hay FTS5, así que el buscador usa una búsqueda básica con `LIKE`; en Android e iOS usa FTS5.
 
-Limitaciones de la versión web: solo una pestaña por origen puede tener la base de datos abierta, compartir descarga la imagen en vez de abrir el menú del sistema y no hay guardado en galería. Para probar sin tocar tus datos, levanta otro proxy en otro puerto (`$env:PORT=8084; node scripts/web-coi-proxy.mjs` en PowerShell): cada puerto tiene su propio almacenamiento.
+Limitaciones de la versión web: solo una pestaña por origen puede tener la base de datos abierta, compartir descarga la imagen en vez de abrir el menú del sistema y no hay guardado en galería. Para probar sin tocar tus datos, levanta otro proxy en otro puerto (`$env:PORT=8084; node scripts/web-coi-proxy.mjs` en PowerShell): cada puerto tiene su propio almacenamiento. Si el 8081 está ocupado (por ejemplo, por `expo start` para el teléfono), la configuración `web-test` de `.claude/launch.json` arranca Expo en el 8083; entonces el proxy de pruebas va con `$env:TARGET_PORT=8083; $env:PORT=8084; node scripts/web-coi-proxy.mjs`.
 
 ### Probar en el teléfono
 

@@ -37,11 +37,11 @@
     "leg-press": ["prensa-piernas", "gemelos-prensa"],
     "abductor": ["abductores-maquina"],
     "adductor": ["aductores-maquina"],
-    "glute": ["patada-gluteo-maquina"],
+    "glute": ["patada-gluteo-maquina", "hip-thrust-maquina"],
     "calf-seated": ["gemelos-sentado"],
     "abdominal": ["crunch-maquina"],
     "back-extension": ["extension-lumbar"],
-    "functional-trainer": ["cruce-poleas", "curl-polea", "extension-triceps-polea", "extension-triceps-sobre-cabeza", "face-pull", "pullover-polea", "crunch-polea", "pallof-press", "elevaciones-laterales-maquina", "patada-gluteo-maquina"]
+    "functional-trainer": ["cruce-poleas", "curl-polea", "extension-triceps-polea", "extension-triceps-sobre-cabeza", "face-pull", "pullover-polea", "crunch-polea", "pallof-press", "elevaciones-laterales-maquina", "patada-gluteo-maquina", "elevaciones-laterales-polea", "pajaro-polea", "curl-martillo-polea", "curl-bayesiano", "extension-triceps-polea-una-mano"]
   },
 
   "brands": [

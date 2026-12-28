@@ -4,14 +4,45 @@
     {
       "name": "web",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["expo", "start", "--web", "--port", "8081", "--clear"],
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8081",
+        "--clear"
+      ],
       "port": 8081
     },
     {
       "name": "web-coi",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/web-coi-proxy.mjs"],
+      "runtimeArgs": [
+        "scripts/web-coi-proxy.mjs"
+      ],
       "port": 8082
+    },
+    {
+      "name": "web-test",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "expo",
+        "start",
+        "--web",
+        "--port",
+        "8083"
+      ],
+      "port": 8083
+    },
+    {
+      "name": "web-test-coi",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/web-coi-proxy.mjs",
+        "8084",
+        "8083"
+      ],
+      "port": 8084
     }
   ]
 }

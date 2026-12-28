@@ -3,22 +3,29 @@ import { and, asc, eq, isNull } from 'drizzle-orm';
 import { db, sqlite } from '@/db/client';
 import { notify } from '@/db/events';
 import { stamp, uuidv7 } from '@/db/ids';
-import { routineItems, routines, type RoutineItem, type Tracking } from '@/db/schema';
+import { programDays, programs, routineItems, routines, type RoutineItem, type Tracking } from '@/db/schema';
 import type { Draft } from '@/store/drafts';
 
 import { catalogIndex, equipmentLabel } from './catalog';
 
 export async function listRoutines() {
-  const [rs, items, idx] = await Promise.all([
+  const [rs, items, idx, uses] = await Promise.all([
     db.select().from(routines).where(isNull(routines.deletedAt)).orderBy(asc(routines.position)),
     db.select().from(routineItems).where(isNull(routineItems.deletedAt)).orderBy(asc(routineItems.position)),
     catalogIndex(),
+    db
+      .selectDistinct({ routineId: programDays.routineId, name: programs.name })
+      .from(programDays)
+      .innerJoin(programs, eq(programs.id, programDays.programId))
+      .where(and(isNull(programDays.deletedAt), isNull(programs.deletedAt))),
   ]);
   return rs.map((r) => ({
     ...r,
     exerciseNames: items
       .filter((i) => i.routineId === r.id)
       .map((i) => idx.exercises.get(i.exerciseId)?.name ?? i.exerciseId),
+    // Nombres de los programas que la usan.
+    programNames: uses.filter((u) => u.routineId === r.id).map((u) => u.name),
   }));
 }
 
@@ -73,6 +80,8 @@ export async function saveRoutine(draft: Draft) {
         repMax: item.repMax,
         restS: item.restS,
         notes: item.notes,
+        startWeightKg: item.startWeightKg,
+        startUnit: item.startUnit,
         updatedAt: stamp(),
       };
       if (existing.delete(item.id)) {
@@ -93,6 +102,8 @@ export async function deleteRoutine(id: string) {
   const now = Date.now();
   await db.update(routines).set({ deletedAt: now, updatedAt: stamp() }).where(eq(routines.id, id));
   await db.update(routineItems).set({ deletedAt: now, updatedAt: stamp() }).where(eq(routineItems.routineId, id));
+  // Sus días en los programas también desaparecen.
+  await db.update(programDays).set({ deletedAt: now, updatedAt: stamp() }).where(eq(programDays.routineId, id));
   notify();
 }
 
@@ -102,7 +113,6 @@ export async function duplicateRoutine(id: string) {
   const copyId = uuidv7();
   await db.insert(routines).values({
     id: copyId,
-    programId: r.programId,
     name: `${r.name} (copia)`,
     position: await nextPosition(),
     notes: r.notes,

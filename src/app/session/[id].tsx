@@ -52,6 +52,7 @@ export default function Session() {
                 <View>
                   <T variant="subhead">{e.name}</T>
                   {e.equipmentName && <T tone="muted">{e.equipmentName}</T>}
+                  {e.notes && <T className="pt-1">{e.notes}</T>}
                 </View>
                 <View>
                   {e.sets.map((s, j) => (

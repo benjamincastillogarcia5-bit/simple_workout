@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import type { Tracking } from '@/db/schema';
+import type { Tracking, WeightUnit } from '@/db/schema';
 
 // Borrador de una rutina mientras se edita. Nada llega a SQLite hasta pulsar Guardar.
 export type DraftItem = {
@@ -12,6 +12,8 @@ export type DraftItem = {
   repMax: number | null;
   restS: number | null;
   notes: string | null;
+  startWeightKg: number | null;
+  startUnit: WeightUnit | null;
   // Solo para mostrar.
   name: string;
   tracking: Tracking;
@@ -30,7 +32,7 @@ export type Draft = {
 const snapshot = (d: Pick<Draft, 'name' | 'items'>) =>
   JSON.stringify({
     name: d.name.trim(),
-    items: d.items.map(({ id, exerciseId, equipmentId, sets, repMin, repMax, restS, notes }) => ({
+    items: d.items.map(({ id, exerciseId, equipmentId, sets, repMin, repMax, restS, notes, startWeightKg, startUnit }) => ({
       id,
       exerciseId,
       equipmentId,
@@ -39,6 +41,8 @@ const snapshot = (d: Pick<Draft, 'name' | 'items'>) =>
       repMax,
       restS,
       notes,
+      startWeightKg,
+      startUnit,
     })),
   });
 

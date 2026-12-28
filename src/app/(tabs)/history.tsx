@@ -1,4 +1,4 @@
-import { Link, router } from 'expo-router';
+import { Link } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
 
 import { Divider, Screen, T } from '@/components/ui';
@@ -13,19 +13,14 @@ export default function History() {
   const unit = useQuery(getSettings, [])?.unit ?? 'kg';
 
   return (
-    <Screen>
+    <Screen tab>
       <FlatList
         data={history}
         keyExtractor={(w) => w.id}
-        contentContainerClassName="p-gutter pb-16"
+        contentContainerClassName="p-gutter pb-10"
         ItemSeparatorComponent={Divider}
         ListHeaderComponent={
-          <View className="gap-2 pb-5 pt-2">
-            <Pressable accessibilityRole="button" hitSlop={10} onPress={() => router.back()}>
-              <T variant="label" tone="muted">
-                Inicio
-              </T>
-            </Pressable>
+          <View className="gap-2 pb-5 pt-3">
             <T variant="display" accessibilityRole="header">
               Historial
             </T>

@@ -12,6 +12,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { RestDone } from '@/components/RestDone';
+import { Toast } from '@/components/Toast';
 import { Screen, T } from '@/components/ui';
 import { getSettings } from '@/db/repo/settings';
 import { initDatabase } from '@/db/seed';
@@ -70,17 +72,20 @@ export default function RootLayout() {
         </Screen>
       ) : (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
-          <Stack.Screen name="index" />
+          <Stack.Screen name="(tabs)" />
           <Stack.Screen name="workout" options={{ gestureEnabled: false }} />
           <Stack.Screen name="add-exercise" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="history" />
           <Stack.Screen name="session/[id]" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="gym/[id]" />
           <Stack.Screen name="routine/[id]" />
           <Stack.Screen name="share/[id]" />
+          <Stack.Screen name="program/[id]" />
+          <Stack.Screen name="ai" />
         </Stack>
       )}
+      {db === 'ready' && <RestDone />}
+      {db === 'ready' && <Toast />}
     </View>
   );
 }

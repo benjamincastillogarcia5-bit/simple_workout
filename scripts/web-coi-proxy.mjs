@@ -4,8 +4,9 @@
 // proxy los añade a todas las respuestas. Uso: `npx expo start --web` y luego `node scripts/web-coi-proxy.mjs`.
 import http from 'node:http';
 
-const TARGET = Number(process.env.TARGET_PORT ?? 8081);
-const PORT = Number(process.env.PORT ?? 8082);
+// Los puertos también se pueden pasar como argumentos: `node scripts/web-coi-proxy.mjs 8084 8083`.
+const PORT = Number(process.argv[2] ?? process.env.PORT ?? 8082);
+const TARGET = Number(process.argv[3] ?? process.env.TARGET_PORT ?? 8081);
 
 http
   .createServer((req, res) => {
